@@ -3,19 +3,23 @@ args y
 do code/stage.do cps`y'
 * Staging leaves the validated manifest in memory. Store the filenames before reading people.
 isid sequence
-assert inrange(sequence,1,12) & sequence!=10
-forvalues i=1/11 {
+assert inrange(sequence,1,12)
+forvalues i=1/12 {
     local m=sequence[`i']
     local member`m'=subinstr(file[`i'],".zip",".dat",1)
 }
 tempfile stack
 forvalues m=1/12 {
-    if `m'==10 continue
     local path "$W/unpack/`member`m''"
-    infix byte month 16-17 int year 18-21 byte mis 63-64 byte age 122-123 ///
+    infix byte month 16-17 int year 18-21 byte mis 63-64 byte st 93-94 byte age 122-123 ///
         byte sex 129-130 byte universe 161-162 byte employed 180-181 ///
         double weight 846-855 int occ 860-863 using "`path'", clear
     assert year==`y' & month==`m'
+    * GESTFIPS is state of residence.
+    keep if inrange(st,1,56) & !inlist(st,3,7,11,14,43,52)
+    quietly levelsof st, local(states)
+    local nstates : word count `states'
+    assert `nstates'==50
     keep if universe==2 & inlist(employed,1,2) & inrange(age,18,65) & weight>0 & weight<.
     assert inlist(sex,1,2) & inrange(mis,1,8)
     quietly summarize weight, meanonly

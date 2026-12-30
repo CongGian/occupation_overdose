@@ -4,6 +4,7 @@ do code/local.mata
 quietly {
     use "$W/deaths2023.dta", clear
     append using "$W/deaths2024.dta"
+    assert !inlist(floor(place/1000),2,11,15)
     gen double assigned=deaths*(job>0)
     gen double omitted=deaths-assigned
     preserve

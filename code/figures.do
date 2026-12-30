@@ -2,7 +2,7 @@ version 17
 args block
 if "`block'"=="national" {
     use "$W/plot1.dta", clear
-    sort rate2025 job
+    sort rate2024 job
     gen byte index=_n
     forvalues i=1/22 {
         label define joblab `i' "`=occupation[`i']'", add
@@ -13,14 +13,14 @@ if "`block'"=="national" {
     forvalues i=1/22 {
         if six[`i'] label define joblab `i' "{bf:`=occupation[`i']'}", modify
     }
-    twoway (rspike rate2025 rate2023 index, horizontal lcolor(black) lwidth(medthin)) ///
+    twoway (rspike rate2024 rate2023 index, horizontal lcolor(black) lwidth(medthin)) ///
         (scatter index rate2023, msymbol(Oh) mcolor(black)) ///
-        (scatter index rate2025, msymbol(O) mcolor(black)), ///
+        (scatter index rate2024, msymbol(O) mcolor(black)), ///
         graphregion(color(white)) plotregion(color(white)) ///
         ylabel(1(1)22, valuelabel angle(0) labsize(small) nogrid) ///
         xscale(log range(5 160)) xlabel(5 10 20 40 80 160, nogrid) ///
         xtitle("Standardized deaths per 100,000 workers" "(log scale)", size(small)) ytitle("") ///
-        legend(order(2 "2023" 3 "2025") rows(1) size(small) region(lstyle(none))) ///
+        legend(order(2 "2023" 3 "2024") rows(1) size(small) region(lstyle(none))) ///
         xsize(10) ysize(7) name(national,replace) scheme(s2mono)
     graph export "$OUT/Figure1.pdf", replace
     graph export "$OUT/Figure1.png", width(3200) replace

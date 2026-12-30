@@ -29,25 +29,25 @@ assert _N==6
 save "$W/pairs.dta", replace
 
 use "$W/cps2023.dta", clear
-append using "$W/cps2024.dta" "$W/cps2025.dta"
+append using "$W/cps2024.dta"
 isid year month mis job cell
 mata: Emp=rotation_weights()
 * Keep CPS composite weights in integer units for Table 1. Their four implied
-* decimal places and the 11-month average give a common divisor of 110000.
+* decimal places and the 12-month average give a common divisor of 120000.
 * Convert only after summing so row order cannot change a printed total.
 gen double units=round(workers*10000)
 assert abs(workers*10000-units)<.001 & units>=0 & units<2^53
 collapse (sum) units, by(year job cell)
-gen double workers=units/110000
+gen double workers=units/120000
 tempfile annual
 save `annual'
 use "$W/acs2023.dta", clear
 append using "$W/acs2024.dta"
 rename workers acs
-merge 1:1 year job cell using `annual', assert(match using) nogen
+merge 1:1 year job cell using `annual', assert(match) nogen
 save `annual', replace
 use "$W/nvss2023.dta", clear
-append using "$W/nvss2024.dta" "$W/nvss2025.dta"
+append using "$W/nvss2024.dta"
 merge 1:1 year job cell using `annual', assert(match master) nogen
 merge m:1 job using "$W/groups.dta", assert(match master) nogen
 gen double eligible=overdose
@@ -62,8 +62,8 @@ gen double employment16=units*(six==0)
 preserve
 collapse (sum) eligible omitted assigned men young deaths6 deaths16 employment6 employment16, by(year)
 assert employment6<2^53 & employment16<2^53
-replace employment6=employment6/110000
-replace employment16=employment16/110000
+replace employment6=employment6/120000
+replace employment16=employment16/120000
 foreach n of varlist eligible-deaths16 {
     assert `n'>10 & `n'<.
 }
@@ -78,7 +78,7 @@ save "$W/flow.dta", replace
 restore
 keep if job>0
 sort year job cell
-assert _N==660 & job==mod(floor((_n-1)/10),22)+1 & cell==mod(_n-1,10)
+assert _N==440 & job==mod(floor((_n-1)/10),22)+1 & cell==mod(_n-1,10)
 mata: assert(max(abs(Emp[.,1]-st_data(.,"workers")))<.00001)
 mata: analyze_us(Emp)
 clear
@@ -92,7 +92,7 @@ sort job year
 export delimited using "$OUT/eTable1_occupations.csv", replace
 keep job occupation six rate year
 reshape wide rate, i(job) j(year)
-gen pct_change=100*(rate2025/rate2023-1)
+gen pct_change=100*(rate2024/rate2023-1)
 save "$W/plot1.dta", replace
 restore
 keep if job>22
@@ -140,7 +140,7 @@ svmat double sensitivity_us, names(col)
 merge m:1 end using `denom', keep(match) nogen
 gen contrast="six"
 merge 1:1 contrast start end using "$W/changes.dta", keep(match) nogen
-assert _N==3
+assert _N==1
 gen reassignment_pct=100*deaths6*(first_ratio/last_ratio-1)/omitted
 drop contrast deaths6 omitted first_ratio last_ratio change_pct lo_pct hi_pct
 sort start end

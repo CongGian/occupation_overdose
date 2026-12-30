@@ -14,7 +14,7 @@ foreach part in a b {
     if _rc destring occ, replace force
     quietly ds, has(type string)
     if "`r(varlist)'"!="" destring `r(varlist)', replace
-    keep if inrange(agep,18,65) & st<=56
+    keep if inrange(agep,18,65) & inrange(st,1,56) & !inlist(st,3,7,11,14,43,52)
     merge m:1 occ using "$W/codebook.dta", keep(match) nogen
     assert inlist(sex,1,2) & pwgtp>0 & pwgtp<.
     keep if inlist(esr,1,2) | inlist(wkl,1,2)
@@ -22,6 +22,9 @@ foreach part in a b {
     else append using `first'
     erase "$W/unpack/psam_pus`part'.csv"
 }
+quietly levelsof st, local(states)
+local nstates : word count `states'
+assert `nstates'==50
 gen byte employed=inlist(esr,1,2)
 if `y'<=2022 {
     keep if employed & inrange(cow,1,5) & wagp>0 & wagp<. & inrange(wkhp,35,99) & inrange(wkwn,50,52)
@@ -65,6 +68,7 @@ assert workers>0 & recent>=workers & _N==220
 save "$W/acs`y'.dta", replace
 restore
 drop if inlist(st,2,15)
+assert st!=11
 gen long origin=100000*st+puma
 merge m:1 origin using "$W/pumas.dta", assert(match using) keep(match) nogen
 gen byte age=(agep>=35)+(agep>=50)

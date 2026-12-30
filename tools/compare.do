@@ -1,16 +1,16 @@
 version 17
 * Optional local check of two runs. Arguments are the two results/ folders
-* followed by public or full. The full comparison stays in approved storage.
+* followed by national or full. Keep both runs in approved storage.
 args current reference mode
-if "`mode'"=="" local mode "public"
-if !inlist("`mode'","public","full") | "`current'"=="" | "`reference'"=="" exit 198
+if "`mode'"=="" local mode "national"
+if !inlist("`mode'","national","full") | "`current'"=="" | "`reference'"=="" exit 198
 if c(changed) exit 4
 set more off
 local tables Table1_national eTable1_occupations eTable3_pay eTable5_changes ///
     eTable6_outcomes eTable6_sensitivity Figure1_data
+local allowed : environment OD_RESTRICTED
+if "`allowed'"!="YES" & "$OD_RESTRICTED"!="YES" exit 198
 if "`mode'"=="full" {
-    local allowed : environment OD_RESTRICTED
-    if "`allowed'"!="YES" & "$OD_RESTRICTED"!="YES" exit 198
     local tables `tables' local_flow Table2_characteristics Table3_trends ///
         eTable2_levels eTable4_pairs eTables2_4_survey Figure2_data
 }
