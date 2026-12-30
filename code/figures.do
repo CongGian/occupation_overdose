@@ -46,12 +46,20 @@ else {
     }
     label values index matchlab
     export delimited using "$OUT/Figure2_data.csv", replace
+    * Print the two occupations on separate lines at journal width.
+    forvalues i=1/6 {
+        local a=first[`i']
+        local b=second[`i']
+        label define matchlab `i' `""{bf:`a'}" "vs `b'""', modify
+    }
     twoway (rcap low high index, horizontal lcolor(black)) ///
         (scatter index ratio, msymbol(S) mcolor(black)), xscale(log range(.4 10)) ///
-        xline(1, lcolor(black) lpattern(dash)) xlabel(.5 1 2 4 8, nogrid) ///
-        ylabel(1(1)6, valuelabel angle(0) labsize(small) nogrid) ytitle("") legend(off) ///
-        graphregion(color(white)) plotregion(color(white)) xsize(12) ysize(5) ///
-        xtitle("Adjusted rate ratio and simultaneous 95% CI (log scale)") scheme(s2mono) name(localfig,replace)
+        xline(1, lcolor(black) lpattern(dash)) xlabel(.5 "0.5" 1 2 4 8, nogrid labsize(medsmall)) ///
+        ylabel(1(1)6, valuelabel angle(0) labsize(medsmall) nogrid noticks) ///
+        yscale(range(.5 6.5) noline) ytitle("") legend(off) ///
+        graphregion(color(white)) plotregion(color(white)) xsize(8) ysize(5.5) ///
+        xtitle("Adjusted rate ratio and simultaneous 95% CI" "(log scale)", size(medsmall)) ///
+        scheme(s2mono) name(localfig,replace)
     graph export "$OUT/Figure2.pdf", replace
     graph export "$OUT/Figure2.png", width(3200) replace
 }
